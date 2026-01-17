@@ -33,7 +33,7 @@ const Login = () => {
   return (
     <div className="auth-container">
       <div className="auth-card">
-        <h1>Armed Incident Alert System</h1>
+        <h1>Civic Shield - Armed Incident Alert System</h1>
         <h2>Login</h2>
         {error && <div className="error-message">{error}</div>}
         <form onSubmit={handleSubmit}>
