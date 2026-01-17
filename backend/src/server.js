@@ -10,6 +10,7 @@ const connectDB = require('./config/database');
 const authRoutes = require('./routes/authRoutes');
 const locationRoutes = require('./routes/locationRoutes');
 const { router: incidentRoutes, setIO } = require('./routes/incidentRoutes');
+const evacuationRoutes = require('./routes/evacuation');
 const Incident = require('./models/Incident');
 const DangerZone = require('./models/DangerZone');
 const User = require('./models/User');
@@ -57,6 +58,7 @@ app.use(session({
 app.use('/api/auth', authRoutes);
 app.use('/api/location', locationRoutes);
 app.use('/api/incidents', incidentRoutes);
+app.use('/api/evacuation', evacuationRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

@@ -76,7 +76,7 @@ const reportIncidentHandler = async (req, res, io) => {
     });
 
     // If count >= 50, create/update danger zone
-    if (incidentCount >= 2) {
+    if (incidentCount >= 6) {
       let dangerZone = await DangerZone.findOne({ city });
 
       if (!dangerZone) {

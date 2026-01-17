@@ -11,6 +11,10 @@ A real-time incident reporting system that allows users to report armed incident
 - Real-time danger zone updates via WebSocket
 - SMS alerts when danger zones are created
 - Automatic cleanup of expired incidents
+- **Evacuation Route Optimization**: Calculate safe routes to escape danger zones or reach safe destinations (police stations, hospitals)
+- Real-time route recalculation when new danger zones appear
+- Turn-by-turn navigation instructions
+- Google Maps integration for full navigation
 
 ## Tech Stack
 
@@ -20,6 +24,8 @@ A real-time incident reporting system that allows users to report armed incident
 - Socket.io for WebSocket connections
 - Twilio for SMS (with mock fallback)
 - Session-based authentication
+- OpenRouteService API for route calculation
+- @turf/turf for geospatial calculations
 
 ### Frontend
 - React
@@ -27,6 +33,7 @@ A real-time incident reporting system that allows users to report armed incident
 - Leaflet.js for maps
 - Socket.io-client for real-time updates
 - Axios for HTTP requests
+- React Toastify for notifications
 
 ## Installation
 
@@ -34,6 +41,7 @@ A real-time incident reporting system that allows users to report armed incident
 - Node.js (v14 or higher)
 - MongoDB (local or MongoDB Atlas)
 - Twilio account (optional - system works without it in mock mode)
+- OpenRouteService API key (free tier available at https://openrouteservice.org/dev/#/signup)
 
 ### Backend Setup
 
@@ -47,7 +55,7 @@ cd backend
 npm install
 ```
 
-3. Create a `.env` file in the backend directory (copy from `.env.example` if available):
+3. Create a `.env` file in the backend directory:
 ```env
 PORT=5000
 MONGODB_URI=mongodb://localhost:27017/incident-report
@@ -55,11 +63,14 @@ SESSION_SECRET=your-super-secret-key-change-in-production
 TWILIO_ACCOUNT_SID=your-twilio-account-sid
 TWILIO_AUTH_TOKEN=your-twilio-auth-token
 TWILIO_PHONE_NUMBER=your-twilio-phone-number
+OPENROUTESERVICE_API_KEY=your-openrouteservice-api-key
 NODE_ENV=development
 FRONTEND_URL=http://localhost:3000
 ```
 
-**Note**: If you don't have Twilio credentials, the system will work in mock mode (SMS will be logged to console).
+**Note**: 
+- If you don't have Twilio credentials, the system will work in mock mode (SMS will be logged to console).
+- Get a free OpenRouteService API key at https://openrouteservice.org/dev/#/signup (2000 requests/day free tier)
 
 4. Start the backend server:
 ```bash
@@ -105,6 +116,13 @@ The frontend will run on `http://localhost:3000`
 
 5. **Real-time Updates**: Danger zones are updated in real-time via WebSocket when new incidents are reported.
 
+6. **Evacuation Routes**: When you're near a danger zone, a "Show Safe Routes" button appears. Click it to:
+   - Calculate 3 alternative routes (safest, moderate, fastest)
+   - View routes to safe destinations (police stations, hospitals, safe areas)
+   - Select a route and follow it with turn-by-turn instructions
+   - Routes automatically recalculate if new danger zones appear
+   - Open route in Google Maps for full navigation
+
 ## API Endpoints
 
 ### Authentication
@@ -120,6 +138,10 @@ The frontend will run on `http://localhost:3000`
 ### Incidents
 - `POST /api/incidents/report` - Report an incident
 - `GET /api/incidents/danger-zones` - Get all active danger zones
+
+### Evacuation
+- `POST /api/evacuation/calculate` - Calculate evacuation routes
+- `POST /api/evacuation/check-danger` - Check if user is in danger zone
 
 ## WebSocket Events
 
@@ -170,10 +192,12 @@ The frontend will run on `http://localhost:3000`
 
 - The system uses Nominatim (OpenStreetMap) for reverse geocoding - no API key required
 - If Twilio is not configured, SMS functionality will work in mock mode (logs to console)
+- OpenRouteService free tier: 2000 requests/day (sufficient for hackathon/demo)
 - Sessions expire after 7 days of inactivity
 - Incidents expire after 3 days
 - Danger zones are recalculated every hour via cron job
 - Make sure MongoDB is running before starting the backend server
+- Evacuation routes are calculated based on safety (avoiding danger zones) and efficiency
 
 ## Security Considerations
 
